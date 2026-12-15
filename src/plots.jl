@@ -45,6 +45,30 @@ function plot_solucao_aproximada(c::Array, malha::Malha, gif::Bool=false)
     end
 end
 
+
+"""
+    plot_solucao_1D(run_values::RunValues, malha::Malha)
+
+Resolve um problema unidimensional e plota a solução aproximada.
+
+# Parâmetros
+- `run_values::RunValues`: Dados que definem o problema.
+- `malha::Malha`: Malha utilizada na discretização.
+
+# Retorno
+- `C`: Vetor de coeficientes nodais da solução.
+"""
+function plot_solucao_1D(run_values::RunValues, malha::Malha)
+    malha.n_dim == 1 || throw(ArgumentError("A função aceita apenas problemas unidimensionais."))
+
+    C = solve_sys_poisson(run_values, malha)
+
+    plot_solucao_aproximada(C, malha)
+
+    return C
+end
+
+
 """
     plot_malha_2D(malha::Malha)
 

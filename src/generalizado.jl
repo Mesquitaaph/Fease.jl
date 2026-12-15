@@ -476,12 +476,14 @@ Monta e soluciona o sistema linear KC = F, considerando o problema com equação
 ```
 """
 function solve_sys_poisson(run_values::RunValues, malha::Malha)
-    (; α, β, f) = run_values
+    (; α, β, γ, f) = run_values
 
     function pseudo_a(termos_equacao::TermosEquacao)
-        (; ∇u, ∇v, u, v) = termos_equacao
+        (; ∇u, ∇v, u, v, x) = termos_equacao
 
-        return β * dot(u, v) + α * dot(∇u, ∇v)
+        gamma_value = γ isa Function ? γ(x[1]) : γ
+
+        return β * dot(u, v) + α * dot(∇u, ∇v) + gamma_value * ∇u[1] * v
     end
 
     C = solve_sys(f, malha, pseudo_a)
