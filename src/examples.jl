@@ -99,6 +99,26 @@ function examples_1D(case)
   end
 end
 
+function examples_1D_nao_linear(case)
+  function example1()
+      α = 1.0
+      β = 0.0
+      g′(u) = u
+      f(x) = 1.0
+      u_exata(x) = 0.0 # placeholder (sem solução analítica fechada elementar)
+
+      return RunValues(α, β, f, u_exata), g′
+  end
+
+  # function example2()
+
+  if case == 1
+      return example1()
+  else
+      error("Exemplo inexistente")
+  end
+end
+
 function examples_2D(case)
   function example1()
     alpha = 1.0
