@@ -103,24 +103,25 @@ function erro_H1(malha::Malha, u, grad_u, C)
 end
 
 """
-    ordem_convergencia(E, NE)
+    ordem_convergencia(E, NE; tol = 1e-12)
 
 Calcula a ordem de convergência entre malhas seguidas:
 `p[i-1] = log(E[i-1] / E[i]) / log(NE[i] / NE[i-1])`.
-Devolve `NaN` quando algum dos dois erros é zero.
+Devolve `NaN` quando algum dos dois erros é menor que `tol`, ou seja, zero na prática.
 
 # Parâmetros
 - `E::Vector{Float64}`: Erros de cada malha.
 - `NE::AbstractVector`: Número de elementos por direção de cada malha.
+- `tol`: Erro abaixo desse valor é tratado como zero (padrão `1e-12`).
 
 # Retorno
 - `p::Vector{Float64}`: Ordens entre malhas seguidas (um elemento a menos que `E`).
 """
-function ordem_convergencia(E, NE)
+function ordem_convergencia(E, NE; tol = 1e-12)
     p = zeros(length(E) - 1)
 
     for i in 2:length(E)
-        if E[i - 1] > 0 && E[i] > 0
+        if E[i - 1] > tol && E[i] > tol
             p[i - 1] = log(E[i - 1] / E[i]) /
                        log(NE[i] / NE[i - 1])
         else
