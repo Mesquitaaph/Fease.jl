@@ -23,7 +23,7 @@ export dot
 
 export plot_malha_2D, plot_solucao_aproximada
 
-export erro_L2, convergence_test!
+export erro_L2, erro_H1, ordem_convergencia, convergence_test!
 
 export format, showEQ
 
