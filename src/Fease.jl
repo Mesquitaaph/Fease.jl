@@ -12,12 +12,12 @@ export Malha, Fronteira, monta_malha_1D_uniforme, monta_malha_2D_uniforme,
        malha2D_adiciona_ruido,
        monta_malha_2D_foco, montaEQ_2D_Mult
 
-export examples_1D, examples_2D, RunValues, TermosEquacao
+export examples_1D, examples_1D_nao_linear, examples_2D, RunValues, TermosEquacao
 
 export BaseTypes, LocalBases, monta_base
 
 export montaK_geral, montaF_geral, solve_sys, solve_sys_poisson,
-       monta_u_aproximada
+       monta_u_aproximada, solve_sys_nao_linear, solve_sys_nao_linear_poisson
 
 export dot
 

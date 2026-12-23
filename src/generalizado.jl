@@ -571,3 +571,62 @@ function monta_u_aproximada(c, malha::Malha)
 
     return uh
 end
+
+
+# Alterações para o Trabalho da Disciplina de Elementos Finitos (Felipe Rivetti e Barbara Barsi)
+
+function solve_sys_nao_linear(f, malha::Malha, monta_pseudo_a::Function;
+                              ϵ::Float64=1e-8, max_iter::Int=100)
+    # Inicializa o chute inicial U⁽⁰⁾ = 0 e o vetor da próxima iteração
+    Cₚᵣₑᵥ = zeros(Float64, malha.neq)
+    Cᵣ = similar(Cₚᵣₑᵥ)
+    erro = Inf
+
+    # Passos (1), (2) e (3) para F (feito uma única vez fora do for, pois F não
+    # depende da solução anterior): calcula Fᵉ, monta F global e aplica CC
+    F = montaF_geral(f, malha)
+
+    for r in 1:max_iter
+        # Passo (1): reconstrói uₕ⁽ʳ⁻¹⁾(x) da iteração anterior e recalcula o operador
+        uₕ = monta_u_aproximada(Cₚᵣₑᵥ, malha)
+        pseudo_a = monta_pseudo_a(uₕ)
+
+        # Passos (1), (2) e (3) para K: calcula Kᵉ(U⁽ʳ⁻¹⁾), monta K global e aplica CC
+        K = montaK_geral(malha, pseudo_a)
+
+        # Passo (4): resolve o sistema linear montado K(U⁽ʳ⁻¹⁾) U⁽ʳ⁾ = F
+        Cᵣ .= K \ F
+
+        # Passo (5): verifica o critério de convergência relativo (Eq. A2.2.9 de Reddy)
+        erro = norm(Cᵣ - Cₚᵣₑᵥ) / (norm(Cᵣ) > 1e-14 ? norm(Cᵣ) : 1.0)
+
+        # Passo (6a): se o critério for satisfeito, encerra e retorna a solução convergida
+        if erro < ϵ
+            return Cᵣ
+        end
+
+        # Passo (6b): caso contrário, atualiza U⁽ʳ⁻¹⁾ <- U⁽ʳ⁾ e repete os Passos (1)–(5)
+        Cₚᵣₑᵥ .= Cᵣ
+    end
+
+    # Passo (6b): excedeu o número máximo de iterações permitidas; encerra exibindo mensagem
+    error("A iteração direta não convergiu após $max_iter iterações. Erro final: $erro")
+end
+
+function solve_sys_nao_linear_poisson(run_values::RunValues, malha::Malha, g′::Function;
+                                      ϵ::Float64=1e-8, max_iter::Int=100)
+    (; α, β, f) = run_values
+
+    function monta_pseudo_a(uₕ)
+        function pseudo_a(termos_equacao::TermosEquacao)
+            (; ∇u, ∇v, u, v, x) = termos_equacao
+            u_ant = uₕ(x...)
+            return β * dot(u, v) + α * dot(∇u, ∇v) + g′(u_ant) * ∇u[1] * v
+        end
+
+        return pseudo_a
+    end
+
+    C = solve_sys_nao_linear(f, malha, monta_pseudo_a, ϵ=ϵ, max_iter=max_iter)
+    return C
+end
